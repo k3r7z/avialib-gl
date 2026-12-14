@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(Visualizer LANGUAGES C CXX)
+project(test LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -15,21 +15,26 @@ add_library(glad STATIC third_party/glad/src/gl.c)
 
 target_include_directories(glad PUBLIC third_party/glad/include)
 
-add_executable(visualizer
+add_executable(test
   src/main.cpp
   src/aircraft_sprite.cpp
   src/shaders.cpp
 )
 
 
-target_include_directories(visualizer PRIVATE
+target_include_directories(test PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/include
   ${CMAKE_CURRENT_SOURCE_DIR}/../avialib/include
 )
 
-target_compile_options(visualizer PRIVATE -Wall -Wextra)
+target_link_directories(test PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/../avialib/build
+)
 
-target_link_libraries(visualizer PRIVATE
+
+target_compile_options(test PRIVATE -Wall -Wextra)
+
+target_link_libraries(test PRIVATE
   avialib
   glm::glm
   PkgConfig::IMGUI
