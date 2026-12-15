@@ -11,7 +11,7 @@ class AircraftSprite {
     ~AircraftSprite();
     AircraftSprite(const AircraftSprite&) = delete;
     AircraftSprite& operator=(const AircraftSprite&) = delete;
-    void draw(const avialib::aircraft_t& aircrfaft);
+    void draw(const avialib::Aircraft& aircrfaft);
 
  private:
     const char* texture_path = "../resources/images/aircraft.png";
