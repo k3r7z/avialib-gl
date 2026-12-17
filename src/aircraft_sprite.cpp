@@ -1,4 +1,7 @@
+#include <bits/types/wint_t.h>
+#include <cmath>
 #include <glm/trigonometric.hpp>
+#include <stdexcept>
 #define STB_IMAGE_IMPLEMENTATION
 #include "shaders.h"
 #include "aircraft_sprite.h"
@@ -47,14 +50,16 @@ int AircraftSprite::load_texture()
 int AircraftSprite::init_vertex()
 {
     const float vertex[] = {
-	-0.5f, -0.5f,  0.0f, 0.0f,
-         0.5f, -0.5f,  1.0f, 0.0f,
-         0.5f,  0.5f,  1.0f, 1.0f,
+	-0.5f,  1.0f, 0.0f, 0.0f,
+	 0.5f,  1.0f,  1.0f, 0.0f,
+	 0.5f, -1.0f, 1.0f, 1.0f,
 
-        -0.5f, -0.5f,  0.0f, 0.0f,
-         0.5f,  0.5f,  1.0f, 1.0f,
-        -0.5f,  0.5f,  0.0f, 1.0f
+	-0.5f,  1.0f, 0.0f, 0.0f,
+	-0.5f, -1.0f, 0.0f, 1.0f,
+	 0.5f, -1.0f, 1.0f, 1.0f
     };
+
+    // How much does a single pack of data weights
     constexpr GLsizei stride = 4 * sizeof(float);
 
     // Create Vertex Array Object
@@ -92,14 +97,14 @@ int AircraftSprite::init_vertex()
 
 int AircraftSprite::init_shaders()
 {
-    vert_shader_id = shaders::compile_shader(GL_VERTEX_SHADER, vert_shader_path);
-    frag_shader_id = shaders::compile_shader(GL_FRAGMENT_SHADER, frag_shader_path);
-
-    if(vert_shader_id == 0 || frag_shader_id == 0){
-	glDeleteShader(vert_shader_id);
+    try {
+	vert_shader_id = shaders::compile_shader(GL_VERTEX_SHADER, vert_shader_path);
+	frag_shader_id = shaders::compile_shader(GL_FRAGMENT_SHADER, frag_shader_path);
+    } catch (std::runtime_error& error) {
 	glDeleteShader(frag_shader_id);
 	vert_shader_id = 0;
 	frag_shader_id = 0;
+	std::fprintf(stderr, "Compilation error %s\n", error.what());
 	return 1;
     }
 
@@ -157,12 +162,17 @@ void AircraftSprite::draw(GLFWwindow* window, const avialib::Aircraft& aircraft)
 
     /* scale -> rotate -> translate */
     model = glm::translate(model, glm::vec3(aircraft.position()));
-    model = glm::rotate(model, glm::radians(aircraft.heading()), glm::vec3(0.0f, 0.0f, 1.0f));
-    model = glm::scale(model, glm::vec3(sprite_size, sprite_size, 1.0f));
+    model = glm::rotate(model, static_cast<float>(0 /*glm::radians(aircraft.heading())*/), glm::vec3(0.0f, 0.0f, 1.0f));
+    model = glm::scale(model, glm::vec3(3*sprite_size, 3*sprite_size, 1.0f));
+
+    int frame_buffer_width = 0;
+    int frame_buffer_height = 0;
+    glfwGetFramebufferSize(window, &frame_buffer_width, &frame_buffer_height);
+    const float half_height = static_cast<float>(frame_buffer_height) / 2.0f;
+    const float half_width = static_cast<float>(frame_buffer_width) / 2.0f;
 
     glm::mat4 view(1.0f);
-    glm::mat4 projection = glm::ortho(-100.0f, 100.0f, -100.0f, 100.0f, -1.0f, 1.0f);
-
+    glm::mat4 projection = glm::ortho(-half_width, half_width, -half_height, half_height, -1.0f, 1.0f);
     glm::mat4 model_view_projection = projection * view * model;
 
 
@@ -171,7 +181,7 @@ void AircraftSprite::draw(GLFWwindow* window, const avialib::Aircraft& aircraft)
     if(mvp_loc != -1)
 	glUniformMatrix4fv(mvp_loc, 1, GL_FALSE, glm::value_ptr(model_view_projection));
 
-    const GLint texture_loc = glGetUniformLocation(shader_id, "sprite");
+    const GLint texture_loc = glGetUniformLocation(shader_id, "aircraft_texture");
     if(texture_loc != -1){
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, texture_id);
