@@ -2,6 +2,7 @@
 #define AIRCRAFT_SPRITE_H
 #include "aircraft.h"
 #include <glad/gl.h>
+#include <GLFW/glfw3.h>
 
 
 class AircraftSprite { 
@@ -11,7 +12,7 @@ class AircraftSprite {
     ~AircraftSprite();
     AircraftSprite(const AircraftSprite&) = delete;
     AircraftSprite& operator=(const AircraftSprite&) = delete;
-    void draw(const avialib::Aircraft& aircrfaft);
+    void draw(GLFWwindow* window, const avialib::Aircraft& aircrfaft);
 
  private:
     const char* texture_path = "../resources/images/aircraft.png";

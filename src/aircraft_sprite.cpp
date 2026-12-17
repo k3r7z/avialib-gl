@@ -139,7 +139,7 @@ int AircraftSprite::init_shaders()
 
 
 
-void AircraftSprite::draw(const avialib::aircraft_t& aircraft)
+void AircraftSprite::draw(GLFWwindow* window, const avialib::Aircraft& aircraft)
 {
     glUseProgram(shader_id);
 
